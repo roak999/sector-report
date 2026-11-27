@@ -78,7 +78,9 @@ def load_prices_ex(tickers, period: str = "2y", retries: int = 3):
         for t in todo:
             try:
                 df = raw[t] if len(todo) > 1 else raw
-                df = df.dropna(how="all")
+                # 終値が空の行は使わない（取引時間中・確定前に取得すると、当日の行が終値なしで返ることがあるため。
+                # 残すと最新日のスコアが全銘柄で空になり、個別銘柄の一覧が0件になる）
+                df = df.dropna(how="all").dropna(subset=["Close"])
             except KeyError:
                 still.append(t)
                 continue
